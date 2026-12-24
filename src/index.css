@@ -1,1 +1,73 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Architects Daughter", "Comic Sans MS", cursive;
+  --color-plum: #3a1631;
+  --color-gold: #f2b866;
+  --color-gold-deep: #d59a48;
+  --color-cream: #f7f0e2;
+  --color-ink: #3d1f2c;
+}
+
+/* Devotee illustration motion */
+@keyframes bace-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.012); }
+}
+@keyframes bace-spin {
+  to { transform: rotate(360deg); }
+}
+.bace-breathe {
+  animation: bace-breathe 6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.bace-spin {
+  animation: bace-spin 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bace-breathe,
+  .bace-spin {
+    animation: none;
+  }
+  * {
+    transition-duration: 1ms !important;
+  }
+}
+
+/*
+ * Design-unit scaling for the static sections. `--w` is the width of the reference image,
+ * and every spacing / font size inside is written in that image's pixels. On desktop one
+ * unit is 1/--w of the section width; on smaller screens it is a fixed size.
+ */
+.design {
+  container-type: inline-size;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.design > * {
+  --u: calc(1300px / var(--w));
+  --spacing: var(--u);
+}
+@media (min-width: 1024px) {
+  .design > * {
+    --u: calc(100cqw / var(--w));
+  }
+}
+@utility fs-* {
+  font-size: calc(var(--u) * --value(number));
+}
+
+/* Timeline medals: the petals turn continuously around the fixed number */
+.bace-medal-spin {
+  animation: bace-spin 4s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bace-medal-spin {
+    animation: none;
+  }
+}
