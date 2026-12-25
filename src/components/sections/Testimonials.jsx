@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig, useInView, useReducedMotion } from 'framer-motion'
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi'
+import useMediaQuery from '../../hooks/useMediaQuery.js'
 import narendra from '../../assets/stories/narendra.png'
 import Design from './Design.jsx'
 import { EASE, phase, rise } from './motion.js'
@@ -25,128 +26,125 @@ const AUTO_ADVANCE_MS = 6000
 
 /* ---------- sequence (seconds) ---------- */
 
-const TOWER_GAP = 0.22
-const CARD_AT = 1.8
-const CONTENT_AT = 2.4
+const TOWER_GAP = 0.09
+const CARD_AT = 0.55
+const CONTENT_AT = 0.75
 const LAMP_COUNT = 13
-const LAMP_DRIFT_SECONDS = 36 // time for a lamp to cross the section
+const LAMP_GAP = 0.09
+const LAMP_TRAVEL = 0.4
 
 /* ---------- towers ---------- */
 
-const towerRise = (order) => ({
-  hidden: { y: 1300 },
-  show: { y: 0, transition: { delay: order * TOWER_GAP, duration: 1, ease: EASE } },
-})
+const PEACH = '#f4c494'
+const OCHRE = '#dd9a52'
+const TERRACOTTA = '#b4541b'
 
-function Flag({ x, top, pole, size, color, order }) {
+// x, half width, then the heights of the flag tip, the top of the dome and the collar ledge.
+// Listed left to right, which is also the order they rise in.
+const towers = [
+  { x: 64, half: 82, flag: 75, dome: 215, collar: 430, color: TERRACOTTA },
+  { x: 372, half: 138, flag: 80, dome: 165, collar: 318, color: OCHRE },
+  { x: 925, half: 215, flag: 12, dome: 92, collar: 312, color: PEACH },
+  { x: 1478, half: 138, flag: 80, dome: 165, collar: 318, color: OCHRE },
+  { x: 1787, half: 82, flag: 75, dome: 215, collar: 430, color: TERRACOTTA },
+]
+// The wide centre tower is painted first so its neighbours stand in front of it.
+const paintOrder = [2, 1, 3, 0, 4]
+
+// A broad temple: plinth, straight walls, a collar ledge, an onion dome, then finial and flag.
+function Tower({ x, half, flag, dome, collar, color, order }) {
+  const height = collar - dome
+  const shoulder = half * 0.9
+  const delay = order * TOWER_GAP
   return (
-    <>
-      <path d={`M${x} ${top}V${top + pole}`} stroke={color} strokeWidth="5" />
+    <motion.g
+      fill={color}
+      variants={{ hidden: { y: 1300 }, show: { y: 0, transition: { delay, duration: 0.55, ease: EASE } } }}
+    >
+      <path d={`M${x} ${flag}V${dome}`} stroke="#8b3b0f" strokeWidth="6" />
       <motion.path
-        d={`M${x} ${top}l${size} ${size * 0.52}l${-size} ${size * 0.52}Z`}
+        d={`M${x + 3} ${flag}l62 26l-62 26Z`}
         fill="#d94f45"
         style={{ originX: 0, originY: 0.5 }}
-        variants={{
-          hidden: { scale: 0 },
-          show: { scale: 1, transition: { delay: order * TOWER_GAP + 0.85, type: 'spring', stiffness: 300, damping: 12 } },
-        }}
+        variants={{ hidden: { scale: 0 }, show: { scale: 1, transition: { delay: delay + 0.45, type: 'spring', stiffness: 400, damping: 20 } } }}
       />
-    </>
-  )
-}
-
-function SideTower({ order }) {
-  return (
-    <motion.g variants={towerRise(order)} fill="#b4541b">
-      <Flag x={64} top={445} pole={115} size={52} color="#b4541b" order={order} />
-      <ellipse cx="64" cy="581" rx="17" ry="28" />
-      <ellipse cx="64" cy="623" rx="48" ry="19" />
-      <path d="M30 634H98C105 730 135 830 152 900L194 1100V1300H-60V880C-10 800 22 720 30 634Z" />
+      <circle cx={x} cy={dome - 22} r="13" />
+      <ellipse cx={x} cy={dome + 2} rx={half * 0.26} ry="15" />
+      <path
+        d={`M${x - shoulder} ${collar}C${x - half * 1.12} ${collar - height * 0.55} ${x - half * 0.3} ${dome + height * 0.22} ${x} ${dome}C${x + half * 0.3} ${dome + height * 0.22} ${x + half * 1.12} ${collar - height * 0.55} ${x + shoulder} ${collar}Z`}
+      />
+      <rect x={x - half - 16} y={collar} width={(half + 16) * 2} height="28" rx="8" />
+      <rect x={x - half * 0.84} y={collar + 28} width={half * 1.68} height="22" />
+      <rect x={x - half} y={collar + 50} width={half * 2} height={1300 - collar - 50} />
+      <rect x={x - half - 20} y="1215" width={(half + 20) * 2} height="85" />
     </motion.g>
   )
 }
 
-// Curved spire body from the neck down to the foot of the section, with ledges and a doorway.
-function TowerBody({ x, top, neck, half, color }) {
-  const base = 1190
-  return (
-    <>
-      <path
-        d={`M${x - neck} ${top}H${x + neck}C${x + neck + 30} ${top + 300} ${x + half} ${top + 420} ${x + half} ${base}V1300H${x - half}V${base}C${x - half} ${top + 420} ${x - neck - 30} ${top + 300} ${x - neck} ${top}Z`}
-        fill={color}
-      />
-      <path d={`M${x - half - 16} ${base}H${x + half + 16}`} stroke={color} strokeWidth="24" strokeLinecap="round" />
-      {[0.3, 0.55, 0.8].map((t) => (
-        <path key={t} d={`M${x - neck - (half - neck) * t} ${top + (base - top) * t}h${2 * (neck + (half - neck) * t)}`} stroke="#f7c98c" strokeWidth="7" />
-      ))}
-      <path d={`M${x - half * 0.3} 1300V1110Q${x} 1010 ${x + half * 0.3} 1110V1300Z`} fill="#f2b866" />
-    </>
-  )
-}
-
-// Rise order runs left to right: 0 side, 1 small, 2 centre, 3 small, 4 side.
+// Wide screens crop to fill; narrow ones shrink so that all five stay visible above the card.
 function Temples() {
+  const wide = useMediaQuery('(min-width: 1024px)')
   return (
-    <svg viewBox="0 0 1851 1295" preserveAspectRatio="xMidYMin slice" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-      <SideTower order={0} />
-      {[[355, 1], [1507, 3]].map(([x, order]) => (
-        <motion.g key={x} variants={towerRise(order)} fill="#db8a3a">
-          <Flag x={x} top={122} pole={140} size={57} color="#db8a3a" order={order} />
-          <ellipse cx={x} cy="292" rx="19" ry="33" />
-          <ellipse cx={x} cy="341" rx="53" ry="20" />
-          <TowerBody x={x} top={350} neck={36} half={190} color="#db8a3a" />
-        </motion.g>
+    <svg viewBox="0 0 1851 1295" preserveAspectRatio={wide ? 'xMidYMin slice' : 'xMidYMin meet'} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+      {paintOrder.map((i) => (
+        <Tower key={towers[i].x} {...towers[i]} order={i} />
       ))}
-      <motion.g variants={towerRise(2)} fill="#b4541b">
-        <Flag x={931} top={40} pole={150} size={77} color="#b4541b" order={2} />
-        <ellipse cx="931" cy="222" rx="27" ry="36" />
-        <ellipse cx="931" cy="280" rx="74" ry="24" />
-        <TowerBody x={931} top={292} neck={48} half={275} color="#b4541b" />
-      </motion.g>
-      <g transform="translate(1733 0)">
-        <SideTower order={4} />
-      </g>
     </svg>
   )
 }
 
 /* ---------- lamps ---------- */
 
-// Every lamp is always lit; the whole row floats from left to right. It holds two identical
-// sets, so moving by one set loops without a seam.
+// Lamps slide in from the left one at a time, already lit, and stay where they land.
 function Diyas() {
+  const ref = useRef(null)
+  const inView = useInView(ref, { once: true, amount: 0.5 })
+  // Phones only have room for four.
+  const phone = useMediaQuery('(max-width: 639px)')
+  const count = phone ? 4 : LAMP_COUNT
+
   return (
-    <div className="overflow-hidden bg-plum" aria-hidden="true">
-      <motion.div
-        className="flex h-155 w-max items-center"
-        animate={{ x: ['-50%', '0%'] }}
-        transition={{ duration: LAMP_DRIFT_SECONDS, repeat: Infinity, ease: 'linear' }}
-      >
-        {Array.from({ length: LAMP_COUNT * 2 }, (_, i) => (
-          <div key={i} className="grid w-142.4 shrink-0 place-items-center">
-            <svg viewBox="-60 -70 120 130" className="h-130 w-106">
-              <defs>
-                <radialGradient id={`glow-${i}`}>
-                  <stop offset="0%" stopColor="#f7b955" stopOpacity="0.75" />
-                  <stop offset="100%" stopColor="#f7b955" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <motion.g
-                animate={{ scaleY: [1, 1.08, 0.95, 1.04, 1], opacity: [1, 0.85, 1, 0.9, 1] }}
-                transition={{ duration: 1.6, repeat: Infinity }}
-                style={{ originX: 0.5, originY: 0.75 }}
-              >
-                <circle cy="-4" r="58" fill={`url(#glow-${i})`} />
-                <path d="M0 -20C11 -6 12 4 0 10C-12 4 -11 -6 0 -20Z" fill="#ffc261" />
-                <path d="M0 -6C4 0 4 5 0 7C-4 5 -4 0 0 -6Z" fill="#fff" />
-              </motion.g>
-              <path d="M-31 17H31V20C27 33 15 39 0 39S-27 33 -31 20Z" fill="#e08f3d" />
-              <path d="M-31 17H31" stroke="#ffd58c" strokeWidth="3" />
-            </svg>
-          </div>
-        ))}
-      </motion.div>
-    </div>
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={inView ? 'show' : 'hidden'}
+      className="flex h-155 items-center justify-between overflow-hidden bg-plum px-24"
+      aria-hidden="true"
+    >
+      {Array.from({ length: count }, (_, i) => {
+        const delay = i * LAMP_GAP
+        return (
+          <motion.svg
+            key={i}
+            viewBox="-60 -70 120 130"
+            className="h-130 w-106 shrink-0"
+            variants={{
+              hidden: { opacity: 0, x: -200 },
+              show: { opacity: 1, x: 0, transition: { delay, duration: LAMP_TRAVEL, ease: EASE } },
+            }}
+          >
+            <defs>
+              <radialGradient id={`glow-${i}`}>
+                <stop offset="0%" stopColor="#f7b955" stopOpacity="0.8" />
+                <stop offset="100%" stopColor="#f7b955" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cy="-4" r="58" fill={`url(#glow-${i})`} />
+            {/* a gentle flicker that never stops */}
+            <motion.g
+              style={{ originX: 0.5, originY: 1 }}
+              animate={{ scaleY: [1.15, 1.24, 1.09, 1.19, 1.15], scaleX: 1.15, opacity: [1, 0.9, 1, 0.93, 1] }}
+              transition={{ duration: 1.5 + (i % 4) * 0.2, repeat: Infinity }}
+            >
+              <path d="M0 -20C11 -6 12 4 0 10C-12 4 -11 -6 0 -20Z" fill="#ffc261" />
+              <path d="M0 -6C4 0 4 5 0 7C-4 5 -4 0 0 -6Z" fill="#fff" />
+            </motion.g>
+            <path d="M-31 17H31V20C27 33 15 39 0 39S-27 33 -31 20Z" fill="#e08f3d" />
+            <path d="M-31 17H31" stroke="#ffd58c" strokeWidth="3" />
+          </motion.svg>
+        )
+      })}
+    </motion.div>
   )
 }
 
@@ -183,7 +181,7 @@ function Avatar({ person, className }) {
 
 /* ---------- section ---------- */
 
-const item = rise(24, 0.6)
+const item = rise(20, 0.35)
 
 function Testimonials() {
   const ref = useRef(null)
@@ -219,11 +217,11 @@ function Testimonials() {
                 onBlur={() => setPaused(false)}
                 variants={{
                   hidden: { opacity: 0, scale: 0.95, y: 30 },
-                  show: { opacity: 1, scale: 1, y: 0, transition: { delay: CARD_AT, duration: 0.7, ease: EASE } },
+                  show: { opacity: 1, scale: 1, y: 0, transition: { delay: CARD_AT, duration: 0.35, ease: EASE } },
                 }}
-                className="relative rounded-[calc(var(--u)*36)] bg-white/80 p-32 lg:h-901 lg:p-0"
+                className="relative rounded-[calc(var(--u)*36)] bg-white p-32 lg:h-901 lg:p-0"
               >
-                <motion.div variants={phase(CONTENT_AT, 0.15)}>
+                <motion.div variants={phase(CONTENT_AT, 0.05)}>
                   <motion.div variants={item} className="lg:absolute lg:top-73 lg:left-77">
                     <h2 className="font-hand fs-62 leading-[1.05]">In Their Own Words</h2>
                     <p className="mt-21 fs-20 text-ink/85">What they carried with them from BACE into work and family life.</p>

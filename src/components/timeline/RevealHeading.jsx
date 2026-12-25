@@ -9,7 +9,7 @@ function RevealHeading({ active, className, style }) {
         <span key={line} aria-hidden="true" className="block">
           {line.split(' ').map((word, i) => (
             <span key={word}>
-              <span className="inline-block" style={reveal(active, 100 + (row * 3 + i) * 120, 14)}>
+              <span className="inline-block" style={reveal(active, (row * 3 + i) * 80, 14)}>
                 {word}
               </span>{' '}
             </span>

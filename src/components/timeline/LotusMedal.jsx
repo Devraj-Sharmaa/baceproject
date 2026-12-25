@@ -4,7 +4,14 @@ import { useEffect, useState } from 'react'
 const orangePetals = Array.from({ length: 12 }, (_, i) => i * 30 + 22.5)
 const palePetals = Array.from({ length: 12 }, (_, i) => i * 30 + 7.5)
 
-function useCountUp(target, start, duration = 1000) {
+// Each petal shoots out from the centre of the medal, one just after another.
+const burst = (on, i) => ({
+  transform: on ? 'scale(1)' : 'scale(0.3)',
+  opacity: on ? 1 : 0,
+  transition: `transform 450ms cubic-bezier(.34,1.4,.64,1) ${i * 30}ms, opacity 300ms ease ${i * 30}ms`,
+})
+
+function useCountUp(target, start, duration = 900) {
   const [value, setValue] = useState(0)
 
   useEffect(() => {
@@ -36,16 +43,20 @@ function LotusMedal({ value, suffix = '', grouped = false, active, className = '
         style={{
           opacity: active ? 1 : 0,
           transform: active ? 'rotate(0deg) scale(1)' : 'rotate(-60deg) scale(0.35)',
-          transition: 'transform 700ms cubic-bezier(.2,.8,.2,1), opacity 450ms ease',
+          transition: 'transform 650ms cubic-bezier(.34,1.4,.64,1), opacity 350ms ease',
         }}
       >
         <svg viewBox="-80 -80 160 160" className="h-full w-full" aria-hidden="true">
           <g className="bace-medal-spin">
-          {orangePetals.map((a) => (
-            <path key={a} d="M0 -79L17 -64L13 -45H-13L-17 -64Z" transform={`rotate(${a})`} fill="#f3ba6c" stroke="#e29c4a" strokeWidth="1" strokeLinejoin="round" />
+          {orangePetals.map((a, i) => (
+            <g key={a} transform={`rotate(${a})`}>
+              <path d="M0 -79L17 -64L13 -45H-13L-17 -64Z" fill="#f3ba6c" stroke="#e29c4a" strokeWidth="1" strokeLinejoin="round" style={burst(active, i)} />
+            </g>
           ))}
-          {palePetals.map((a) => (
-            <path key={a} d="M0 -72Q13 -65 16 -50L0 -44L-16 -50Q-13 -65 0 -72Z" transform={`rotate(${a})`} fill="#fbe3bd" stroke="#e29c4a" strokeWidth="1" strokeLinejoin="round" />
+          {palePetals.map((a, i) => (
+            <g key={a} transform={`rotate(${a})`}>
+              <path d="M0 -72Q13 -65 16 -50L0 -44L-16 -50Q-13 -65 0 -72Z" fill="#fbe3bd" stroke="#e29c4a" strokeWidth="1" strokeLinejoin="round" style={burst(active, i)} />
+            </g>
           ))}
           </g>
           <circle r="54" fill="#fff" stroke="#d65a3f" strokeWidth="1.2" />
@@ -57,7 +68,7 @@ function LotusMedal({ value, suffix = '', grouped = false, active, className = '
           fontSize: '17.5cqw',
           opacity: active ? 1 : 0,
           transform: active ? 'scale(1)' : 'scale(0.6)',
-          transition: 'opacity 450ms ease 200ms, transform 450ms ease 200ms',
+          transition: 'opacity 400ms ease 200ms, transform 500ms cubic-bezier(.34,1.4,.64,1) 200ms',
         }}
       >
         {label}

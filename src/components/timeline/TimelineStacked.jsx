@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useGrowingProgress from '../../hooks/useGrowingProgress.js'
 import useInView from '../../hooks/useInView.js'
-import useScrollProgress from '../../hooks/useScrollProgress.js'
 import ArchFrame from './ArchFrame.jsx'
 import Beads from './Beads.jsx'
 import { buildBeadPath } from './buildPath.js'
@@ -16,11 +15,12 @@ const arcOffset = 'ml-5 sm:ml-12'
 
 function TimelineStacked() {
   const [sectionRef, sectionIn] = useInView({ threshold: 0.05 })
+  const [listRef, listIn] = useInView({ threshold: 0.2 })
   const [archRef, archIn] = useInView({ threshold: 0.2 })
   const containerRef = useRef(null)
   const medalEls = useRef([])
   const [geom, setGeom] = useState(null)
-  const drawn = useGrowingProgress(useScrollProgress(containerRef), sectionIn)
+  const drawn = useGrowingProgress(listIn ? 1 : 0, listIn)
 
   const setMedal = useCallback((index, el) => {
     medalEls.current[index] = el
@@ -63,13 +63,13 @@ function TimelineStacked() {
     <section ref={sectionRef} className="overflow-hidden bg-[linear-gradient(90deg,#fdf1d6_0%,#fffdf8_100%)] px-5 py-14 sm:px-10">
       <div className="mx-auto max-w-2xl">
         <RevealHeading active={sectionIn} className="font-hand text-[clamp(30px,9vw,46px)] leading-tight text-[#2b171f]" />
-        <p className="mt-5 max-w-md text-[15px] leading-7" style={reveal(sectionIn, 550)}>
+        <p className="mt-5 max-w-md text-[15px] leading-7" style={reveal(sectionIn, 350)}>
           {introLines.join(' ')}
         </p>
         <a
           href="#"
           className="mt-6 inline-flex rounded-full bg-plum px-6 py-3 text-sm font-medium text-white"
-          style={reveal(sectionIn, 700, 16)}
+          style={reveal(sectionIn, 500, 16)}
         >
           See All Centres
         </a>
@@ -77,7 +77,13 @@ function TimelineStacked() {
           <ArchFrame active={archIn} />
         </div>
 
-        <div ref={containerRef} className="relative mt-6 py-16">
+        <div
+          ref={(el) => {
+            containerRef.current = el
+            listRef.current = el
+          }}
+          className="relative mt-6 py-16"
+        >
           {path && (
             <svg
               aria-hidden="true"
@@ -105,7 +111,7 @@ function TimelineStacked() {
                     style={{
                       opacity: active ? 1 : 0,
                       transform: active ? 'translateX(0)' : 'translateX(-20px)',
-                      transition: 'opacity 500ms ease 200ms, transform 500ms ease 200ms',
+                      transition: 'opacity 500ms ease 150ms, transform 500ms cubic-bezier(.22,1,.36,1) 150ms',
                     }}
                   >
                     <h3 className="text-lg font-semibold text-[#2b171f] sm:text-[21px]">{item.title}</h3>

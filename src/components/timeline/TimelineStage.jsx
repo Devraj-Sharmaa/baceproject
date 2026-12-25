@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import useGrowingProgress from '../../hooks/useGrowingProgress.js'
 import useInView from '../../hooks/useInView.js'
-import useScrollProgress from '../../hooks/useScrollProgress.js'
 import ArchFrame from './ArchFrame.jsx'
 import Beads from './Beads.jsx'
 import { buildArcPath } from './buildPath.js'
@@ -31,9 +30,9 @@ const knots = spots.map((spot) => path.lengthAt(spot.x, spot.y))
 function TimelineStage() {
   const frameRef = useRef(null)
   const [scale, setScale] = useState(1)
-  const [sectionRef, sectionIn] = useInView({ threshold: 0.15 })
+  const [sectionRef, sectionIn] = useInView({ threshold: 0.2 })
   const [archRef, archIn] = useInView({ threshold: 0.2 })
-  const drawn = useGrowingProgress(useScrollProgress(frameRef), sectionIn)
+  const drawn = useGrowingProgress(sectionIn ? 1 : 0, sectionIn)
   const reached = drawn * path.length
 
   useEffect(() => {
@@ -62,7 +61,7 @@ function TimelineStage() {
               style={{
                 opacity: sectionIn ? 1 : 0,
                 transform: sectionIn ? 'none' : 'translateX(-60px)',
-                transition: 'opacity 1400ms ease, transform 1400ms ease',
+                transition: 'opacity 800ms ease, transform 800ms cubic-bezier(.22,1,.36,1)',
               }}
             >
               <rect x="-2000" y="0" width="2240" height={HEIGHT} />
@@ -75,7 +74,7 @@ function TimelineStage() {
             active={sectionIn}
             className="absolute top-[88px] left-[106px] font-hand text-[48px] leading-[56px] whitespace-nowrap text-[#2b171f]"
           />
-          <p className="absolute top-[216px] left-[106px] text-[15.5px] leading-[24.5px] whitespace-nowrap" style={reveal(sectionIn, 550)}>
+          <p className="absolute top-[216px] left-[106px] text-[15.5px] leading-[24.5px] whitespace-nowrap" style={reveal(sectionIn, 350)}>
             {introLines.map((line) => (
               <span key={line} className="block">{line}</span>
             ))}
@@ -83,7 +82,7 @@ function TimelineStage() {
           <a
             href="#"
             className="absolute top-[311px] left-[106px] grid h-11 w-[138px] place-items-center rounded-full bg-plum text-sm font-medium text-white transition hover:bg-plum/90"
-            style={reveal(sectionIn, 700, 16)}
+            style={reveal(sectionIn, 500, 16)}
           >
             See All Centres
           </a>
@@ -110,7 +109,7 @@ function TimelineStage() {
                       top: y - 39,
                       opacity: active ? 1 : 0,
                       transform: active ? 'translateX(0)' : 'translateX(-20px)',
-                      transition: 'opacity 500ms ease 200ms, transform 500ms ease 200ms',
+                      transition: 'opacity 500ms ease 150ms, transform 500ms cubic-bezier(.22,1,.36,1) 150ms',
                     }}
                   >
                     <h3 className="text-[20.6px] leading-[30px] font-semibold text-[#2b171f]">{item.title}</h3>

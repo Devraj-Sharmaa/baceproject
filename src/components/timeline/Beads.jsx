@@ -21,7 +21,7 @@ function Beads({ path, reached, radius }) {
             transformBox: 'fill-box',
             transformOrigin: 'center',
             transform: bead.s <= reached ? 'scale(1)' : 'scale(0)',
-            transition: 'transform 250ms ease-out',
+            transition: 'transform 250ms cubic-bezier(.22,1,.36,1)',
           }}
         />
       ))}
